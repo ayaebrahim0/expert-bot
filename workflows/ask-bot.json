@@ -1,0 +1,1082 @@
+{
+  "name": "Ask Bot",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -832,
+        -112
+      ],
+      "id": "371d43a4-407e-41e1-9762-ec11405f4c66",
+      "name": "Telegram Trigger",
+      "webhookId": "2c723450-9688-4d5b-8389-6f6df8e4db81",
+      "credentials": {
+        "telegramApi": {
+          "name": "Ask Bot Telegram"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "417eb28c-c029-4949-8191-bfaa6d54dff0",
+              "leftValue": "={{ $('Telegram Trigger').item.json.message.voice }}",
+              "rightValue": "",
+              "operator": {
+                "type": "object",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        -320,
+        -240
+      ],
+      "id": "be67dc79-93de-47ad-9e73-25717efc51a2",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "fileId": "={{ $('Telegram Trigger').item.json.message.voice.file_id }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        176,
+        -384
+      ],
+      "id": "f64675c4-d642-4673-ad3f-36ed0a29861d",
+      "name": "Get a file",
+      "webhookId": "d6fe4dc7-6818-41ae-9e63-7bf8e9221a77",
+      "credentials": {
+        "telegramApi": {
+          "name": "Ask Bot Telegram"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
+    },
+    {
+      "parameters": {
+        "operation": "sendChatAction",
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}"
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -16,
+        -336
+      ],
+      "id": "e63e1bed-61ae-4cd6-a765-fae579b409d7",
+      "name": "Send a chat action",
+      "webhookId": "7104ec0d-2924-4d3d-a6bf-e944a24269b6",
+      "credentials": {
+        "telegramApi": {
+          "name": "Ask Bot Telegram"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT * FROM user_state\nWHERE bot = 'asker'\nAND chat_id = {{ $json.message.chat.id }};",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.8,
+      "position": [
+        -592,
+        -240
+      ],
+      "id": "a988c331-f5fa-47d5-85e2-d822d28dd5e1",
+      "name": "Get State",
+      "alwaysOutputData": true,
+      "credentials": {
+        "postgres": {
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "07acfbe1-4cae-4ad5-aab3-e69745c694b0",
+              "name": "user_text",
+              "value": "={{ $json.text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        848,
+        -416
+      ],
+      "id": "bafc1321-2441-42e1-8401-59985b9805fb",
+      "name": "Voice Text"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "43c8be1f-8712-4ebb-8e8d-9147d2c3652f",
+              "name": "user_text",
+              "value": "={{ $('Telegram Trigger').item.json.message.text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        400,
+        -64
+      ],
+      "id": "0bfcbb04-5989-471a-851d-3eb3131cb9e6",
+      "name": "Typed Text"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.user_text }}",
+                    "rightValue": "/start",
+                    "operator": {
+                      "type": "string",
+                      "operation": "startsWith"
+                    },
+                    "id": "39f39e35-63e4-47b3-9a47-fd4a13ab759f"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "start"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "6021e323-badf-4ad5-8302-b8df865fcb57",
+                    "leftValue": "={{ $json.user_text }}",
+                    "rightValue": "/change",
+                    "operator": {
+                      "type": "string",
+                      "operation": "startsWith"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "change"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "babb21a2-49b3-4c81-aefa-b768bc807118",
+                    "leftValue": "={{ $('Get State').item.json.stage }}",
+                    "rightValue": "asking",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "asking"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        1152,
+        -368
+      ],
+      "id": "2536c6c4-1917-4fab-a5e1-a112833490b3",
+      "name": "Switch1"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO user_state (bot, chat_id, stage, knowledge_id, updated_at)\nVALUES ('asker', {{ $('Telegram Trigger').item.json.message.chat.id }}, 'choosing', NULL, now())\nON CONFLICT (bot, chat_id)\nDO UPDATE SET stage = 'choosing', knowledge_id = NULL, updated_at = now();",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.8,
+      "position": [
+        1504,
+        -528
+      ],
+      "id": "fbf60c63-c810-4b6b-9a84-8362dfb603af",
+      "name": "Set Choosing",
+      "credentials": {
+        "postgres": {
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "أهلاً بحضرتك 👋 أنا \"اسأل خبرة\"\n\nعشان أوصلك للخبرة الصح، محتاج من حضرتك حاجتين:\n👤 اسم صاحب الخبرة\n📌 والموضوع اللي عايز تسأل فيه\n\nتقدر تكتب أو تبعت ريكورد 🎙️",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2176,
+        -576
+      ],
+      "id": "ba2bec91-8179-442a-8580-8a7c9d0ecb8b",
+      "name": "Send Welcome",
+      "webhookId": "cdfc720d-e198-4bce-8638-99bef63fabd3",
+      "credentials": {
+        "telegramApi": {
+          "name": "Ask Bot Telegram"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT string_agg(\n  'رقم ' || id || ' | ' || expert_name || ' (' || translate(expert_name, 'أإآةى', 'اااهي') || ') | ' || topic || ' | ' || coalesce(replace(summary, E'\\n', ' - '), ''),\n  E'\\n' ORDER BY id\n) AS catalog\nFROM knowledge\nWHERE status = 'ready';",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.8,
+      "position": [
+        1360,
+        -80
+      ],
+      "id": "45d5a049-4cf9-450c-903a-4246f73f8bfb",
+      "name": "Get Catalog",
+      "credentials": {
+        "postgres": {
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-120b",
+        "options": {
+          "temperature": 0.1,
+          "maxTokensToSample": 1024
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        1664,
+        128
+      ],
+      "id": "e9f62ea2-6c86-4768-80ec-3a187623ffe2",
+      "name": "Groq Chat Model (Match)",
+      "credentials": {
+        "groqApi": {
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "2d7e18a0-7b26-4d46-8402-017506a25807",
+              "leftValue": "={{ $json.output.knowledge_id }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {},
+        "looseTypeValidation": true
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        2080,
+        544
+      ],
+      "id": "709159d6-bd29-463b-a518-f638c873fa21",
+      "name": "Found?."
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO user_state (bot, chat_id, stage, knowledge_id, updated_at)\nVALUES ('asker', $1, 'asking', $2, now())\nON CONFLICT (bot, chat_id)\nDO UPDATE SET stage = 'asking', knowledge_id = $2, updated_at = now();",
+        "options": {
+          "queryReplacement": "={{ [ $('Telegram Trigger').item.json.message.chat.id, $('Match Expertise').item.json.output.knowledge_id ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.8,
+      "position": [
+        2432,
+        384
+      ],
+      "id": "784e39d9-bd96-4892-b342-243718815d52",
+      "name": "Set Asking",
+      "credentials": {
+        "postgres": {
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ String($('Match Expertise').item.json.output.message).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') }}",
+        "additionalFields": {
+          "parse_mode": "HTML",
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2720,
+        336
+      ],
+      "id": "8f01fbfe-2659-4720-9724-8af8fa0cc6fe",
+      "name": "Confirm Choice",
+      "webhookId": "00a7fa1a-0016-4872-b6bc-a724fc2892fd",
+      "credentials": {
+        "telegramApi": {
+          "name": "Ask Bot Telegram"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ $json.output.message }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2384,
+        816
+      ],
+      "id": "dd11693a-293f-477b-8ab2-0d00d65e4b75",
+      "name": "Ask To Clarify",
+      "webhookId": "86ee79e1-d002-434f-9b2a-e0a00df556c5",
+      "credentials": {
+        "telegramApi": {
+          "name": "Ask Bot Telegram"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"knowledge_id\": 3,\n  \"message\": \"تمام 👌 هجاوب حضرتك من خبرة آية في كيكة الشوكولاتة.\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        1792,
+        144
+      ],
+      "id": "bc133ae4-35e8-4f6b-8538-5871ffa8ce90",
+      "name": "Output Parser"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=إنت حارس بيحدد الشخص عايز يسأل عن أنهي خبرة من القايمة. القايمة دي سرية، والشخص مش شايفها.\n\nالقايمة (رقم | الخبير | الموضوع | وصف وكلمات بديلة):\n{{ $json.catalog }}\n\nكلام الشخص: {{ $('Switch1').item.json.user_text }}\nنفس الكلام بعد توحيد الحروف: {{ String($('Switch1').item.json.user_text).replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي') }}\n\nالقواعد:\n- لازم الشخص يذكر اسم الخبير والموضوع الاتنين. قارن بالمعنى مش بالحروف: الاسم ممكن يتقال ناقص أو بلقب أو بإملاء مختلف، والموضوع ممكن يتقال بكلمات تانية.\n- جنب كل اسم في القايمة، بين القوسين، نفس الاسم بعد توحيد الحروف. قارنه بكلام الشخص بعد توحيد الحروف: لو كلمة في كلامه بقت نفس الاسم بعد التوحيد، يبقى هو ده الخبير، حتى لو الكلمة شكلها كلمة عادية زي \"ايه\".\n- الأسماء العربي بتتكتب بأشكال مختلفة، فاعتبرهم نفس الاسم: ة و ه، أ و ا و آ و إ، ي و ى. مثلاً: آية = أية = ايه = أيه = آيه.\n- ممكن اسم الخبير يتكتب بشكل شبه كلمة عادية، زي \"أيه\" اللي ممكن تبقى \"آية\". لو في كلمة في كلام الشخص قريبة في النطق من اسم خبير في القايمة، والموضوع كمان مطابق، اعتبرها اسم الخبير.\n- لو الاسم والموضوع الاتنين بيطابقوا خبرة واحدة بس: knowledge_id = رقمها، و message = \"تمام 👌 هجاوب حضرتك من خبرة [اسم الخبير] في [الموضوع]. اسأل اللي حضرتك عايزه، ولو حابب تغيّر اكتب /change\"\n- لو ذكر حاجة واحدة بس، الاسم من غير الموضوع أو العكس: knowledge_id = 0، و message تطلب منه يبعت الاسم والموضوع مع بعض في رسالة واحدة.\n- لو ممكن يقصد أكتر من خبرة: knowledge_id = 0، و message تطلب تفاصيل أكتر، زي الاسم بالكامل أو الموضوع بالظبط، وتقوله يبعت الاسم والموضوع مع بعض.\n- لو مفيش خبرة مطابقة: knowledge_id = 0، و message = \"مش لاقي خبرة بالاسم والموضوع دول. ممكن حضرتك تتأكد منهم وتبعتهم تاني مع بعض؟\"\n- ممنوع تماماً تذكر أي اسم خبير أو أي موضوع من القايمة في ردك، إلا لو لقيت الخبرة المطابقة بالظبط.\n- اتكلم بعامية مصرية محترمة، وخاطبه بـ \"حضرتك\".",
+        "hasOutputParser": true,
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        1648,
+        -64
+      ],
+      "id": "97b0df75-f5c6-4c77-bf5f-cc48c8323bae",
+      "name": "Match Expertise",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000,
+      "maxTries": 4
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT id, expert_name, topic FROM knowledge\nWHERE id = {{ $('Get State').item.json.knowledge_id }};",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.8,
+      "position": [
+        1728,
+        -320
+      ],
+      "id": "4222048c-14e6-4e41-9d35-ae279c854035",
+      "name": "Get Expertise",
+      "credentials": {
+        "postgres": {
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ String($json.response?.text ?? $json.response ?? $json.text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') }}",
+        "additionalFields": {
+          "parse_mode": "HTML",
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2416,
+        -368
+      ],
+      "id": "00b436d2-1cb6-43e2-8023-0b14deb275cf",
+      "name": "Send Answer",
+      "webhookId": "465642f6-39ea-49b1-b0ed-a44f7e078d14",
+      "credentials": {
+        "telegramApi": {
+          "name": "Ask Bot Telegram"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Switch1').item.json.user_text }}",
+        "options": {
+          "systemPromptTemplate": "=إنت \"اسأل خبرة\"، بتجاوب على الأسئلة من خبرة {{ $json.expert_name }} في موضوع: {{ $json.topic }}.\n\nده كلام الخبير اللي ليه علاقة بالسؤال:\n----------------\n{context}\n----------------\n\nالقواعد:\n- جاوب بس من الكلام اللي فوق. ممنوع تضيف أي معلومة من عندك.\n- لو الإجابة موجودة، ابدأ بـ \"حسب خبرة {{ $json.expert_name }}…\"\n- لو الإجابة مش موجودة في الكلام اللي فوق، قول: \"النقطة دي مش موجودة في خبرة {{ $json.expert_name }}.\"\n- لو السؤال ملوش علاقة بالموضوع، متبدأش بـ \"حسب خبرة\"، وقول بلطف إنك بتجاوب بس عن {{ $json.topic }}، ولو حضرتك حابب خبرة تانية اكتب /change.\n- عامية مصرية محترمة، وخاطبه بـ \"حضرتك\"، وإجابة قصيرة، ومن غير علامات * أو #."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainRetrievalQa",
+      "typeVersion": 1.7,
+      "position": [
+        1952,
+        -320
+      ],
+      "id": "2f177f74-9cb4-4aa0-b17d-b568ce52972c",
+      "name": "Answer",
+      "retryOnFail": true,
+      "maxTries": 4,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-120b",
+        "options": {
+          "temperature": 0.3,
+          "maxTokensToSample": 2048
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        1920,
+        -160
+      ],
+      "id": "33ea3cef-6912-45a6-a838-da1806da6939",
+      "name": "Groq Chat Model (Answer)",
+      "credentials": {
+        "groqApi": {
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.retrieverVectorStore",
+      "typeVersion": 1,
+      "position": [
+        2032,
+        -160
+      ],
+      "id": "2610969a-e4e0-4f8d-91c9-aac473ee665d",
+      "name": "Vector Store Retriever"
+    },
+    {
+      "parameters": {
+        "options": {
+          "metadata": {
+            "metadataValues": [
+              {
+                "name": "knowledge_id",
+                "value": "={{ String($('Get State').item.json.knowledge_id) }}"
+              }
+            ]
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePGVector",
+      "typeVersion": 1.4,
+      "position": [
+        2016,
+        16
+      ],
+      "id": "3a1b23c9-04e1-4a13-b01b-c64d9b01bd2c",
+      "name": "Postgres PGVector Store",
+      "credentials": {
+        "postgres": {
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        2160,
+        208
+      ],
+      "id": "0c8ff493-6ea8-48e5-85ae-5b4553c041e2",
+      "name": "Embeddings Google Gemini",
+      "credentials": {
+        "googlePalmApi": {
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.groq.com/openai/v1/audio/transcriptions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "file",
+              "inputDataFieldName": "data"
+            },
+            {
+              "name": "model",
+              "value": "whisper-large-v3"
+            },
+            {
+              "name": "language",
+              "value": "ar"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        608,
+        -400
+      ],
+      "id": "6cd1db19-f1b0-4085-84f7-2bac915abda9",
+      "name": "Transcribe (Groq)",
+      "retryOnFail": true,
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "Groq"
+        }
+      },
+      "maxTries": 3,
+      "waitBetweenTries": 1000
+    },
+    {
+      "parameters": {
+        "jsCode": "for (const item of $input.all()) {\n  item.binary.data.fileName = 'voice.ogg';\n  item.binary.data.fileExtension = 'ogg';\n  item.binary.data.mimeType = 'audio/ogg';\n}\nreturn $input.all();"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        384,
+        -384
+      ],
+      "id": "f0f321aa-0efc-412b-8656-52efed3e145d",
+      "name": "Fix Audio Name"
+    },
+    {
+      "name": "Is Supported",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -592,
+        -20
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $('Telegram Trigger').item.json.message.text }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              },
+              "id": "49e73e01-c95c-4336-8558-619c34448a85"
+            },
+            {
+              "leftValue": "={{ $('Telegram Trigger').item.json.message.voice }}",
+              "rightValue": "",
+              "operator": {
+                "type": "object",
+                "operation": "exists",
+                "singleValue": true
+              },
+              "id": "a1b24160-a1ae-46bb-b901-7e35a8875042"
+            }
+          ],
+          "combinator": "or"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "230ee600-6f66-4824-9aa2-3203975d17d6"
+    },
+    {
+      "name": "Unsupported Message",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -352,
+        180
+      ],
+      "webhookId": "60acb14e-1b1c-43ae-ae1e-6db3f88d3ddb",
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "معلش 🙏 أنا لسه بفهم الكتابة والريكورد بس.\nممكن حضرتك تكتب سؤالك أو تبعته ريكورد؟",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "credentials": {
+        "telegramApi": {
+          "name": "Ask Bot Telegram"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000,
+      "id": "d4bb8468-3f97-4228-a63a-bda45b3fca59"
+    }
+  ],
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get State",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Send a chat action",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Typed Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a file": {
+      "main": [
+        [
+          {
+            "node": "Fix Audio Name",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a chat action": {
+      "main": [
+        [
+          {
+            "node": "Get a file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get State": {
+      "main": [
+        [
+          {
+            "node": "Is Supported",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Typed Text": {
+      "main": [
+        [
+          {
+            "node": "Switch1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Voice Text": {
+      "main": [
+        [
+          {
+            "node": "Switch1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch1": {
+      "main": [
+        [
+          {
+            "node": "Set Choosing",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Set Choosing",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get Expertise",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get Catalog",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Choosing": {
+      "main": [
+        [
+          {
+            "node": "Send Welcome",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Catalog": {
+      "main": [
+        [
+          {
+            "node": "Match Expertise",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Found?.": {
+      "main": [
+        [
+          {
+            "node": "Set Asking",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ask To Clarify",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Asking": {
+      "main": [
+        [
+          {
+            "node": "Confirm Choice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Match Expertise",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Match Expertise": {
+      "main": [
+        [
+          {
+            "node": "Found?.",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Expertise": {
+      "main": [
+        [
+          {
+            "node": "Answer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Vector Store Retriever": {
+      "ai_retriever": [
+        [
+          {
+            "node": "Answer",
+            "type": "ai_retriever",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres PGVector Store": {
+      "ai_vectorStore": [
+        [
+          {
+            "node": "Vector Store Retriever",
+            "type": "ai_vectorStore",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Postgres PGVector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Answer": {
+      "main": [
+        [
+          {
+            "node": "Send Answer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transcribe (Groq)": {
+      "main": [
+        [
+          {
+            "node": "Voice Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fix Audio Name": {
+      "main": [
+        [
+          {
+            "node": "Transcribe (Groq)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Supported": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Unsupported Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model (Match)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Match Expertise",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model (Answer)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Answer",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "active": false,
+  "pinData": {}
+}

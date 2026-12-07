@@ -1,0 +1,19 @@
+# Secrets
+.env
+
+# Volume snapshots (contain credentials and user data)
+*.tgz
+
+# Local backups, test transcripts and maintenance tools (contain user data)
+backups/
+tools/
+test-conversations-*.md
+
+# Local-only documents (report, presentation, notes)
+deliverables/
+
+# OS / editor noise
+Thumbs.db
+.DS_Store
+.vscode/
+__pycache__/

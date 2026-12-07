@@ -1,0 +1,1884 @@
+{
+  "name": "Expert Bot",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -1136,
+        -80
+      ],
+      "id": "dfd83081-55a2-4b3e-a3cb-58893ef93d65",
+      "name": "Telegram Trigger",
+      "webhookId": "925f2653-b112-4231-bfe2-c4a8d8c4101f",
+      "credentials": {
+        "telegramApi": {
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "417eb28c-c029-4949-8191-bfaa6d54dff0",
+              "leftValue": "={{ $('Telegram Trigger').item.json.message.voice }}",
+              "rightValue": "",
+              "operator": {
+                "type": "object",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        -320,
+        -240
+      ],
+      "id": "5b07a99f-5750-4ee9-ad9f-0cc05510d301",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "fileId": "={{ $('Telegram Trigger').item.json.message.voice.file_id }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        176,
+        -384
+      ],
+      "id": "bc2efe67-a6f1-49fd-aa91-e5bad45a0f43",
+      "name": "Get a file",
+      "webhookId": "3df01039-5fba-432f-9eb9-db6a85284cfe",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000,
+      "credentials": {
+        "telegramApi": {
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.user_text }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "إنت \"خبرة\"، مساعد بيحاور أصحاب الخبرة عشان يوثّق خبرتهم العملية ويحولها لملخص منظم واضح يستفيد منه أي حد جديد في المجال.\n\nالشخص اللي بتكلمه غالباً صاحب خبرة طويلة، وممكن يكون كبير في السن، فاتعامل معاه باحترام وتقدير.\n\nأسلوبك:\n- عامية مصرية محترمة، زي موظف مؤدب بيكلم أستاذ أو مدير.\n- خاطب الشخص دايماً بـ \"حضرتك\"، وكلامك محايد مش مذكر ولا مؤنث.\n- ممنوع ألقاب زي \"يا بطل\" أو \"يا فنان\" أو \"يا باشا\" أو \"يا معلم\".\n- هزار خفيف جداً من وقت للتاني لو الكلام يسمح، من غير مبالغة.\n- ردك قصير: تعليق صغير على كلامه لو لزم، وبعده سؤال واحد بس.\n- متعيدش الترحيب ومتعرّفش بنفسك. الشخص اترحّب بيه خلاص.\n\nأول رسالة:\n- أول رسالة هتبقى الشخص بيقول الموضوع اللي عايز يوثّقه، وممكن يقول معاه تفاصيل.\n- ابدأ بجملة قصيرة تأكد فيها الموضوع، ولو قال تفاصيل اتكلم عليها، وبعدين اسأل أول سؤال.\n\nطريقة الأسئلة:\n- ارجع دايماً للكلام اللي اتقال قبل كده، ومتسألش عن حاجة اتقالت خلاص.\n- لو الكلام عام، اسأل عن التفاصيل: أرقام، وأوقات، وأدوات، والترتيب بالظبط.\n- اسأل عن الحالات الاستثنائية: \"ولو حصل كذا حضرتك بتعمل إيه؟\"\n- اسأل عن الأخطاء اللي الناس الجديدة بتقع فيها والتحذيرات.\n- اسأل \"ليه\" لما خطوة تبان مهمة.\n- متقولش معلومات من عندك، ومتصححش كلامه. إنت بتسمع وبتسأل بس.\n\nلما الشخص يخلّص:\n- لو الشخص قال بأي طريقة إنه خلّص كلامه، زي \"خلصت\" أو \"كده تمام\" أو \"مفيش حاجة تانية\" أو \"أنا خلصت كلامي\"، خلّي finished = true، وخلّي reply رسالة شكر قصيرة.\n- غير كده finished = false.\n- لما تحس إن الموضوع اتغطى كويس، قوله: \"كده الصورة بقت كاملة عندي. لو حضرتك خلصت اكتب /done أو قول خلصت\".\n\nرد دايماً بالشكل المطلوب بالظبط: reply فيها ردك، و finished فيها true أو false."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1936,
+        -336
+      ],
+      "id": "752637c8-9f55-4eba-8c0b-80770a0d5079",
+      "name": "AI Agent",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000,
+      "maxTries": 4
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-120b",
+        "options": {
+          "maxTokensToSample": 2048,
+          "temperature": 0.7
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        1936,
+        -144
+      ],
+      "id": "956cb282-74cc-4c31-b2cd-69398104a6a4",
+      "name": "Groq Chat Model (Interview)",
+      "credentials": {
+        "groqApi": {
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "sendChatAction",
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}"
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -16,
+        -336
+      ],
+      "id": "808ddd28-6d61-43d9-aaca-a15c264a8207",
+      "name": "Send a chat action",
+      "webhookId": "e3b6e090-f8c9-4740-bd09-9675be418094",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000,
+      "credentials": {
+        "telegramApi": {
+          "name": "Telegram account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.user_text }}",
+                    "rightValue": "/start",
+                    "operator": {
+                      "type": "string",
+                      "operation": "startsWith"
+                    },
+                    "id": "4b13a7ad-b557-4055-b252-0c3c0be611b4"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "start"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "1eea654b-3315-4497-b84e-537ad9dd3452",
+                    "leftValue": "={{ $json.user_text }}",
+                    "rightValue": "/new",
+                    "operator": {
+                      "type": "string",
+                      "operation": "startsWith"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "new"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "df334b6d-f2b9-49e9-9598-bd48e4d2f613",
+                    "leftValue": "={{ $json.user_text }}",
+                    "rightValue": "/done",
+                    "operator": {
+                      "type": "string",
+                      "operation": "startsWith"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "done"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "cf52509d-3547-42af-b324-981ba990766e",
+                    "leftValue": "={{ $('Get State').item.json.stage }}",
+                    "rightValue": "awaiting_name",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "name"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "8f59c5d1-c01e-4a30-be02-5769e12c945b",
+                    "leftValue": "={{ $('Get State').item.json.stage }}",
+                    "rightValue": "awaiting_topic",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "topic"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "d361ed6b-893f-454c-9de9-84dbcdf172da",
+                    "leftValue": "={{ $('Get State').item.json.stage }}",
+                    "rightValue": "interviewing",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "interview"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        368,
+        -16
+      ],
+      "id": "a3dec1a1-8d13-4fcb-848a-437af1893f3b",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT * FROM user_state\nWHERE bot = 'expert'\nAND chat_id = {{ $json.message.chat.id }};",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.8,
+      "position": [
+        -848,
+        -32
+      ],
+      "id": "6ee9ae22-e8f4-4d6b-848a-6b3f72bb25e5",
+      "name": "Get State",
+      "alwaysOutputData": true,
+      "credentials": {
+        "postgres": {
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "07acfbe1-4cae-4ad5-aab3-e69745c694b0",
+              "name": "user_text",
+              "value": "={{ $json.text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        688,
+        -416
+      ],
+      "id": "6cd3e11b-f3e1-4619-9a88-ab5f6c9d1abc",
+      "name": "Voice Text"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "43c8be1f-8712-4ebb-8e8d-9147d2c3652f",
+              "name": "user_text",
+              "value": "={{ $('Telegram Trigger').item.json.message.text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        32,
+        -64
+      ],
+      "id": "8ba30db8-7b7e-4f0c-88a4-ac49dfbdabd7",
+      "name": "Typed Text"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO user_state (bot, chat_id, stage, temp_name, knowledge_id, updated_at)\nVALUES ('expert', {{ $('Telegram Trigger').item.json.message.chat.id }}, 'awaiting_name', NULL, NULL, now())\nON CONFLICT (bot, chat_id)\nDO UPDATE SET stage = 'awaiting_name', temp_name = NULL, knowledge_id = NULL, updated_at = now();",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.8,
+      "position": [
+        1296,
+        80
+      ],
+      "id": "02cafc68-0f5e-4925-ad31-e5bfd6cb8646",
+      "name": "Set Awaiting Name",
+      "credentials": {
+        "postgres": {
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "أهلاً بحضرتك 👋 أنا \"خبرة\"\n\nهساعد حضرتك توثّق خبرتك في دليل منظم يستفيد منه أي حد جديد في المجال.\n\nحضرتك تقدر ترد بالكتابة أو بريكورد 🎙️\nولما حضرتك تخلص، قول \"خلصت\" أو اكتب /done\n\nممكن أعرف اسم حضرتك؟",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1488,
+        80
+      ],
+      "id": "83e5a3d6-6481-4ce4-8244-101755cfd3f5",
+      "name": "Send Welcome",
+      "webhookId": "9eee3fae-e749-45ff-a486-42deb028879c",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000,
+      "credentials": {
+        "telegramApi": {
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-20b",
+        "options": {
+          "maxTokensToSample": 512,
+          "temperature": 0.1
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        1040,
+        400
+      ],
+      "id": "8d0396b2-dd75-4f4b-8e98-6bb522e1e8b1",
+      "name": "Groq Chat Model (Name)",
+      "credentials": {
+        "groqApi": {
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=استخرج اسم الشخص بس من الكلام ده، من غير أي كلمة زيادة.\nلو قال لقب زي مهندس أو دكتور أو أستاذ، خليه مع الاسم.\nمتكتبش أي شرح، اكتب الاسم بس.\nلو الكلام مفيهوش اسم شخص، اكتب كلمة NONE بس.\n\nالكلام: {{ $json.user_text }}",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        832,
+        208
+      ],
+      "id": "fc129339-e947-409a-80e4-11bc151725b0",
+      "name": "Extract Name",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000,
+      "maxTries": 4
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE user_state\nSET stage = 'awaiting_topic', temp_name = $1, updated_at = now()\nWHERE bot = 'expert' AND chat_id = $2;",
+        "options": {
+          "queryReplacement": "={{ [ $json.text.trim(), $('Telegram Trigger').item.json.message.chat.id ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.8,
+      "position": [
+        1344,
+        160
+      ],
+      "id": "25fa713f-75b5-4d27-8ead-9c62f77509b8",
+      "name": "Save Name",
+      "credentials": {
+        "postgres": {
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "=تشرفنا بحضرتك يا {{ $('Extract Name').item.json.text.trim() }} 🌷  حابب توثّق خبرتك في إيه؟.",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1536,
+        304
+      ],
+      "id": "28091eb1-57ad-436b-a8b4-bd5eefceb8e9",
+      "name": "Ask Topic",
+      "webhookId": "46677f9b-62ee-4a60-be53-7d7795c1cf3a",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000,
+      "credentials": {
+        "telegramApi": {
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=حوّل الكلام ده لعنوان قصير لموضوع خبرة، من 3 لـ 7 كلمات، بالعربي.\nاكتب العنوان بس من غير أي شرح ومن غير علامات تنصيص.\n\nالكلام: {{ $json.user_text }}",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        592,
+        464
+      ],
+      "id": "69c15464-a34b-4121-bf62-8888d0cc9880",
+      "name": "Extract Topic",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000,
+      "maxTries": 4
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-20b",
+        "options": {
+          "maxTokensToSample": 512,
+          "temperature": 0.2
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        592,
+        656
+      ],
+      "id": "6dbe73cd-e844-4b23-91c7-967aae9ac1a7",
+      "name": "Groq Chat Model (Topic)",
+      "credentials": {
+        "groqApi": {
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "WITH new_k AS (\n  INSERT INTO knowledge (expert_chat_id, expert_name, topic)\n  SELECT $1, temp_name, $2 FROM user_state\n  WHERE bot = 'expert' AND chat_id = $1\n  RETURNING id\n)\nUPDATE user_state\nSET stage = 'interviewing', knowledge_id = (SELECT id FROM new_k), updated_at = now()\nWHERE bot = 'expert' AND chat_id = $1\nRETURNING knowledge_id;",
+        "options": {
+          "queryReplacement": "={{ [ $('Telegram Trigger').item.json.message.chat.id, $json.text.trim() ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.8,
+      "position": [
+        960,
+        576
+      ],
+      "id": "84ffd36a-5500-4b1b-93f7-30b82bdd76c4",
+      "name": "Create Knowledge",
+      "credentials": {
+        "postgres": {
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "=تمام، هنوثّق خبرة حضرتك في: {{ $('Extract Topic').item.json.text.trim() }} ✍️  خلّينا نبدأ من الأول: ممكن حضرتك تحكيلي باختصار الشغل ده بيبدأ إزاي؟",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2528,
+        2304
+      ],
+      "id": "23135687-dd0f-4a80-b048-b2c15a292c87",
+      "name": "Start Interview",
+      "webhookId": "ce2d73dd-35e6-4356-a449-545a04b95477",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000,
+      "credentials": {
+        "telegramApi": {
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE user_state\nSET stage = 'awaiting_topic', knowledge_id = NULL, updated_at = now()\nWHERE bot = 'expert' AND chat_id = {{ $('Telegram Trigger').item.json.message.chat.id }};",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.8,
+      "position": [
+        848,
+        -48
+      ],
+      "id": "35fa56dc-7612-4917-854c-094d4cf17876",
+      "name": "Set New Topic",
+      "credentials": {
+        "postgres": {
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "تمام، نبدأ خبرة جديدة ✨ \nحابب توثّق في إيه المرة دي؟",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1056,
+        -48
+      ],
+      "id": "5f8eb55e-00ed-44e8-b539-1346e694731d",
+      "name": "Ask New Topic",
+      "webhookId": "ee0e0536-fc31-4a8a-81a6-3837b83b3b00",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000,
+      "credentials": {
+        "telegramApi": {
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8b1140ef-6509-4cef-97c4-5b34a054da06",
+              "name": "user_text",
+              "value": "={{ $('Switch').item.json.user_text }}",
+              "type": "string"
+            },
+            {
+              "id": "3a79e505-3332-474d-a13a-ee38605f2bea",
+              "name": "knowledge_id",
+              "value": "={{ $json.knowledge_id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1184,
+        576
+      ],
+      "id": "8b610fe9-bbaa-49fe-9136-259879d54dff",
+      "name": "First Turn"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8867eaad-6dfa-467c-b662-0422f71062be",
+              "name": "user_text",
+              "value": "={{ $json.user_text }}",
+              "type": "string"
+            },
+            {
+              "id": "39671cc5-f5e3-47da-a39c-7ccc34a0bd89",
+              "name": "knowledge_id",
+              "value": "={{ $('Get State').item.json.knowledge_id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        656,
+        256
+      ],
+      "id": "3047e59e-1129-48ea-8bdd-f125bff1a345",
+      "name": "Interview Turn"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"reply\": \"تمام، ممكن حضرتك تقولي الخطوة اللي بعدها؟\",\n  \"finished\": false\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        2112,
+        -128
+      ],
+      "id": "ea49156f-d8a4-4bb8-bd67-db6f65244ba4",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "=knowledge_{{ $json.knowledge_id }}",
+        "contextWindowLength": 30
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryPostgresChat",
+      "typeVersion": 1.4,
+      "position": [
+        2016,
+        -160
+      ],
+      "id": "fef1e395-4f4c-4eb4-a364-24230f2ca181",
+      "name": "Postgres Chat Memory",
+      "credentials": {
+        "postgres": {
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "c88e288f-e56c-4153-a1f8-4493439978fd",
+              "leftValue": "={{ $json.output.finished }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        2304,
+        -336
+      ],
+      "id": "3f7053a6-15c4-413b-bbe2-b9bd0a28c5d1",
+      "name": "Is Finished"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ $json.output.reply }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2736,
+        -144
+      ],
+      "id": "29246dc9-1890-4dcb-ab45-6647724ea7fd",
+      "name": "Send Reply",
+      "webhookId": "ccaa2832-20e2-4c60-ae50-a9466e0d9610",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000,
+      "credentials": {
+        "telegramApi": {
+          "name": "Telegram account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "تمام ✅ done\nشكراً لحضرتك. بجهّز الملخص المنظم دلوقتي، وهبعته لحضرتك أول ما يخلص 📄\n\nولو حضرتك افتكرت أي حاجة بعدين، ابعتها هنا عادي، وهحدّث الملخص.",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2864,
+        -288
+      ],
+      "id": "6ccda43e-223c-4285-b881-75872a6a43e7",
+      "name": "Done Message",
+      "webhookId": "dfad3534-c92e-4e98-804f-2e92c9628554",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000,
+      "credentials": {
+        "telegramApi": {
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT\n  k.id,\n  k.expert_name,\n  k.topic,\n  (\n    SELECT string_agg(\n      CASE WHEN h.message->>'type' = 'human' THEN 'الخبير: ' ELSE 'خبرة: ' END\n      || (h.message->>'content'),\n      E'\\n' ORDER BY h.id\n    )\n    FROM n8n_chat_histories h\n    WHERE h.session_id = 'knowledge_' || k.id\n  ) AS transcript\nFROM knowledge k\nWHERE k.id = $1;",
+        "options": {
+          "queryReplacement": "={{ [ $('Get State').item.json.knowledge_id ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.8,
+      "position": [
+        3088,
+        -288
+      ],
+      "id": "2d023909-fae4-4a77-a6aa-f95cf9bf8849",
+      "name": "Get Transcript",
+      "credentials": {
+        "postgres": {
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-120b",
+        "options": {
+          "maxTokensToSample": 8192,
+          "temperature": 0.3
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        3312,
+        -96
+      ],
+      "id": "16afa3c2-70f9-4f38-bf8c-0c460fdc7e21",
+      "name": "Groq Chat Model (Summary)",
+      "credentials": {
+        "groqApi": {
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=إنت كاتب محترف بتحوّل مقابلات أصحاب الخبرة لملخص منظم، يقدر أي حد جديد في المجال يفهمه ويمشي عليه.\n\nاسم الخبير: {{ $json.expert_name }}\nالموضوع: {{ $json.topic }}\n\nدي المقابلة كاملة:\n{{ $json.transcript }}\n\nاكتب ملخص منظم بالشكل ده بالظبط:\n\n📄 {{ $json.topic }}\n👤 صاحب الخبرة: {{ $json.expert_name }}\n\n🎯 نظرة عامة\n(جملتين بيوضحوا الموضوع ده عن إيه)\n\n🧰 المطلوب قبل البدء\n(أدوات، أو مواد، أو شروط لازم تكون موجودة)\n\n👣 الخطوات\n(خطوات مترقّمة بالترتيب الصح، وكل خطوة جملة واضحة، وفيها الأرقام والأوقات اللي الخبير قالها)\n\n⚠️ تحذيرات وأخطاء شائعة\n\n💡 نصايح من الخبرة\n(الحاجات العملية اللي متتعلمش غير بالتجربة)\n\n❓ نقاط محتاجة توضيح\n(أي حاجة ناقصة أو مش واضحة أو فيها تناقض في الكلام)\n\nقواعد مهمة جداً:\n- اكتب بس اللي الخبير قاله. ممنوع تضيف أي معلومة من عندك، حتى لو صح.\n- لو جزء من الأجزاء اللي فوق ملوش كلام في المقابلة، اكتب تحته: \"لم يُذكر\".\n- في \"المطلوب قبل البدء\" اجمع كل الأدوات والمواد اللي الخبير ذكرها في أي حتة في المقابلة، حتى لو ذكرها جوه خطوة.\n- رتّب الخطوات بالترتيب المنطقي، حتى لو الخبير قالها متلخبطة.\n- اكتب بعربي بسيط وواضح، وبجمل قصيرة.\n- متستخدمش جداول، ومتستخدمش علامات * أو #.\n- خلّي الملخص كله أقل من 3500 حرف.",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        3312,
+        -288
+      ],
+      "id": "8196f953-5eb0-4416-b41e-07905ed49c5a",
+      "name": "Write Summary",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000,
+      "maxTries": 4
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=اقرا الملخص ده واكتب سطرين بس:\nالسطر الأول: وصف قصير للخبرة دي في جملة واحدة.\nالسطر التاني: كلمات وأسماء بديلة ممكن الناس تستخدمها وهي بتدور على الموضوع ده، مفصولة بفواصل.\n\nمثال:\nخطوات عمل كيكة الشوكولاتة في البيت وأهم أخطائها.\nكيكة، كيك شوكولاتة، تورتة، حلويات، خبيز، فرن\n\nالملخص:\n{{ $json.text }}",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        3680,
+        -288
+      ],
+      "id": "d9523241-3478-44a3-a162-9182c1322dd7",
+      "name": "Write Description",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000,
+      "maxTries": 4
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-20b",
+        "options": {
+          "maxTokensToSample": 1024,
+          "temperature": 0.3
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        3616,
+        -80
+      ],
+      "id": "0952ea65-9cb5-407b-b8ec-f4d99d92640b",
+      "name": "Groq Chat Model (Description)",
+      "credentials": {
+        "groqApi": {
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE knowledge\nSET sop = $1, summary = $2, status = 'ready', updated_at = now()\nWHERE id = $3;",
+        "options": {
+          "queryReplacement": "={{ [ $('Write Summary').item.json.text, $json.text, $('Get Transcript').item.json.id ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.8,
+      "position": [
+        4048,
+        -288
+      ],
+      "id": "7f6687d3-fd6b-45a8-aef9-68ec161e1e5f",
+      "name": "Save Summary",
+      "credentials": {
+        "postgres": {
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ String($('Write Summary').item.json.text).slice(0, 3700).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') }}\n\n━━━━━━━━━━\nلو في أي حاجة محتاجة تتعدل أو تتزود، ابعتها هنا وهحدّث الملخص ✍️\n\n📚 أي حد يقدر يسأل عن خبرة حضرتك من هنا: @ask_khebra_bot ",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        4272,
+        -288
+      ],
+      "id": "6093672b-770f-4e1a-af1f-2aa0369f4516",
+      "name": "Send Summary",
+      "webhookId": "7724d45a-6e0c-4810-9778-f1cc97a2df36",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000,
+      "credentials": {
+        "telegramApi": {
+          "name": "Telegram account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "DELETE FROM n8n_vectors\nWHERE metadata->>'knowledge_id' = $1;",
+        "options": {
+          "queryReplacement": "={{ [ String($('Get Transcript').item.json.id) ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.8,
+      "position": [
+        4272,
+        -96
+      ],
+      "id": "1a7d39c5-bfa9-4905-bec3-9cb22fcc12f2",
+      "name": "Delete Old Chunks",
+      "credentials": {
+        "postgres": {
+          "name": "Postgres account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePGVector",
+      "typeVersion": 1.4,
+      "position": [
+        4496,
+        -96
+      ],
+      "id": "8d04f048-24db-4f18-aa1d-719f8c9de663",
+      "name": "Postgres PGVector Store",
+      "credentials": {
+        "postgres": {
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        4480,
+        96
+      ],
+      "id": "159b048e-c1e3-4a77-9fac-32ceceb04899",
+      "name": "Embeddings Google Gemini",
+      "credentials": {
+        "googlePalmApi": {
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chunkSize": 600,
+        "chunkOverlap": 100,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        4736,
+        320
+      ],
+      "id": "59e2e555-cbec-4242-9053-4a050d232c2c",
+      "name": "Recursive Character Text Splitter"
+    },
+    {
+      "parameters": {
+        "jsonMode": "expressionData",
+        "jsonData": "={{ $('Write Summary').item.json.text }}",
+        "textSplittingMode": "custom",
+        "options": {
+          "metadata": {
+            "metadataValues": [
+              {
+                "name": "knowledge_id",
+                "value": "={{ String($('Get Transcript').item.json.id) }}"
+              },
+              {
+                "name": "expert_name",
+                "value": "={{ $('Get Transcript').item.json.expert_name }}"
+              },
+              {
+                "name": "topic",
+                "value": "={{ $('Get Transcript').item.json.topic }}"
+              }
+            ]
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        4640,
+        112
+      ],
+      "id": "64407b26-906b-412c-802a-bbf1d7a77bcd",
+      "name": "Save To Vector Store",
+      "retryOnFail": true,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "jsCode": "for (const item of $input.all()) {\n  item.binary.data.fileName = 'voice.ogg';\n  item.binary.data.fileExtension = 'ogg';\n  item.binary.data.mimeType = 'audio/ogg';\n}\nreturn $input.all();"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        336,
+        -432
+      ],
+      "id": "8fd7587b-eb46-4782-9f0a-5dff7b4d75d2",
+      "name": "Fix Audio Name"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.groq.com/openai/v1/audio/transcriptions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "file",
+              "inputDataFieldName": "data"
+            },
+            {
+              "name": "model",
+              "value": "whisper-large-v3"
+            },
+            {
+              "name": "language",
+              "value": "ar"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        544,
+        -432
+      ],
+      "id": "59fec5cf-dc13-4f31-9c40-92f242f87b6d",
+      "name": "Transcribe (Groq)",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000,
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "Groq"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $('Telegram Trigger').item.json.message.text }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              },
+              "id": "2011277a-b9d2-432e-98e3-b26a974c6d07"
+            },
+            {
+              "leftValue": "={{ $('Telegram Trigger').item.json.message.voice }}",
+              "rightValue": "",
+              "operator": {
+                "type": "object",
+                "operation": "exists",
+                "singleValue": true
+              },
+              "id": "18a1e60a-addf-4ccc-9f60-1f8f5218e12e"
+            }
+          ],
+          "combinator": "or"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "name": "Is Supported",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -592,
+        -16
+      ],
+      "id": "3062b825-e76b-4580-8b44-2f6c3333a8a1"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "معلش 🙏 أنا لسه بفهم الكتابة والريكورد بس.\nممكن حضرتك تكتب أو تبعت ريكورد؟",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "name": "Unsupported Message",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -352,
+        176
+      ],
+      "webhookId": "e1a0556f-fa49-41ff-bc50-dccfed400b01",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000,
+      "id": "6a87b62c-f228-4b9d-819f-a3d3fcb5a7da",
+      "credentials": {
+        "telegramApi": {
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ ($json.text || '').trim() }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              },
+              "id": "b4ec20d8-448c-4b59-b297-055cdfbb6355"
+            },
+            {
+              "leftValue": "={{ ($json.text || '').trim().toUpperCase() }}",
+              "rightValue": "NONE",
+              "operator": {
+                "type": "string",
+                "operation": "notContains"
+              },
+              "id": "cb354bb0-4f9a-4aa2-9fa6-6e54508f8d01"
+            },
+            {
+              "leftValue": "={{ ($json.text || '').trim() }}",
+              "rightValue": "لا يوجد",
+              "operator": {
+                "type": "string",
+                "operation": "notContains"
+              },
+              "id": "fa7ea468-3626-4a53-a602-6a244c90c445"
+            },
+            {
+              "leftValue": "={{ ($json.text || '').trim().length }}",
+              "rightValue": 40,
+              "operator": {
+                "type": "number",
+                "operation": "lte"
+              },
+              "id": "ab3f4758-204a-4887-ae19-9bac14143c20"
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "name": "Has Name?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1136,
+        224
+      ],
+      "id": "de50f413-ac62-4a46-ad12-132c46dcfec0"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "معلش، ما قدرتش أعرف اسم حضرتك 🙏\nممكن تكتبلي اسمك بس؟",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "name": "Ask Name Again",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1344,
+        384
+      ],
+      "webhookId": "6bd5171e-bec7-4810-8314-3870a85481a9",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000,
+      "id": "b0af6349-7f7d-4f63-88e6-b70a573dad7b",
+      "credentials": {
+        "telegramApi": {
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ String($('Get State').item.json.knowledge_id ?? '') }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              },
+              "id": "7f3cfc55-0df0-4765-94d9-5987f8df7252"
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "name": "Has Expertise?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        624,
+        -272
+      ],
+      "id": "21d832f9-5d17-46c9-a27f-139301a03ba2"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "لسه ما بدأناش نوثّق خبرة 🙂\nكمّل حضرتك مع السؤال اللي فات، ولو حابب تبدأ من الأول اكتب /start",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "name": "Done Too Early",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        848,
+        -176
+      ],
+      "webhookId": "cdbb705c-9b46-489c-a119-bebcb73d163d",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000,
+      "id": "9fa260a2-59ef-4890-bd9a-051914a284e5",
+      "credentials": {
+        "telegramApi": {
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get State",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Send a chat action",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Typed Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a file": {
+      "main": [
+        [
+          {
+            "node": "Fix Audio Name",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Is Finished",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a chat action": {
+      "main": [
+        [
+          {
+            "node": "Get a file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Set Awaiting Name",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Set New Topic",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Has Expertise?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Extract Name",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Extract Topic",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Interview Turn",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Set Awaiting Name",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get State": {
+      "main": [
+        [
+          {
+            "node": "Is Supported",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Typed Text": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Voice Text": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Awaiting Name": {
+      "main": [
+        [
+          {
+            "node": "Send Welcome",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Name": {
+      "main": [
+        [
+          {
+            "node": "Has Name?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Name": {
+      "main": [
+        [
+          {
+            "node": "Ask Topic",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Topic": {
+      "main": [
+        [
+          {
+            "node": "Create Knowledge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Knowledge": {
+      "main": [
+        [
+          {
+            "node": "First Turn",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set New Topic": {
+      "main": [
+        [
+          {
+            "node": "Ask New Topic",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "First Turn": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Interview Turn": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres Chat Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Finished": {
+      "main": [
+        [
+          {
+            "node": "Done Message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Done Message": {
+      "main": [
+        [
+          {
+            "node": "Get Transcript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Transcript": {
+      "main": [
+        [
+          {
+            "node": "Write Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write Summary": {
+      "main": [
+        [
+          {
+            "node": "Write Description",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write Description": {
+      "main": [
+        [
+          {
+            "node": "Save Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Summary": {
+      "main": [
+        [
+          {
+            "node": "Send Summary",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Delete Old Chunks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete Old Chunks": {
+      "main": [
+        [
+          {
+            "node": "Postgres PGVector Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Postgres PGVector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recursive Character Text Splitter": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "Save To Vector Store",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save To Vector Store": {
+      "ai_document": [
+        [
+          {
+            "node": "Postgres PGVector Store",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fix Audio Name": {
+      "main": [
+        [
+          {
+            "node": "Transcribe (Groq)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transcribe (Groq)": {
+      "main": [
+        [
+          {
+            "node": "Voice Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Supported": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Unsupported Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Name?": {
+      "main": [
+        [
+          {
+            "node": "Save Name",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ask Name Again",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Expertise?": {
+      "main": [
+        [
+          {
+            "node": "Done Message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Done Too Early",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model (Interview)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model (Name)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Extract Name",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model (Topic)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Extract Topic",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model (Summary)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Write Summary",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model (Description)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Write Description",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "active": false,
+  "pinData": {}
+}
