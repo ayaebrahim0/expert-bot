@@ -72,8 +72,8 @@ Both bots accept text and voice. Other message types (stickers, photos, files) g
 ├── database/
 │   └── schema.sql           # application tables, loaded on first start
 └── workflows/
-    ├── expert-bot.json      # Khebra: the interviewer
-    └── ask-bot.json         # Ask Khebra: the assistant
+    ├── khebra.json          # Khebra: the interviewer
+    └── ask-khebra.json      # Ask Khebra: the assistant
 ```
 
 ## Setup
@@ -108,9 +108,9 @@ On the first start, PostgreSQL creates the tables from `database/schema.sql`. Op
 
 ### 3. Import and publish the workflows
 
-1. In n8n, choose **Create workflow → Import from file** and import `workflows/expert-bot.json`. Then do the same for `workflows/ask-bot.json`.
+1. In n8n, choose **Create workflow → Import from file** and import `workflows/khebra.json`. Then do the same for `workflows/ask-khebra.json`.
 2. Open every node that shows a credential warning and select the matching credential from the table above.
-3. In `expert-bot.json`, the **Send Summary** node links to the assistant bot's username. Change it to your own assistant bot.
+3. In `khebra.json`, the **Send Summary** node links to the assistant bot's username. Change it to your own assistant bot.
 4. Click **Publish** on both workflows. n8n registers the Telegram webhooks through your ngrok domain.
 
 Send `/start` to each bot to test.
