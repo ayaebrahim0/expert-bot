@@ -1,13 +1,13 @@
-# Khebra
+# Expert Bot
 
 **Capturing practitioner expertise with conversational AI.**
 
-Khebra (Arabic for *"expertise"*) is a pair of Telegram bots, built on n8n, that save the practical know-how of experienced practitioners before it is lost.
+Expert Bot is a pair of Telegram bots, built on n8n, that save the practical know-how of experienced practitioners before it is lost.
 
 | Bot | What it does |
 |---|---|
-| **Khebra** (the interviewer) | An expert talks by voice or text in everyday Egyptian Arabic. The bot runs an adaptive interview, one question at a time. It asks about steps, quantities, timings, exceptions, common mistakes and the reasons behind them. When the expert is done, it writes a structured step-by-step guide and indexes it for search. |
-| **Ask Khebra** (the assistant) | A learner names an expert and a topic, then asks questions. Every answer comes only from that expert's recorded words, using retrieval-augmented generation (RAG). If the expert never covered a point, the bot says so instead of guessing. |
+| **Expert Bot** (the interviewer) | An expert talks by voice or text in everyday Egyptian Arabic. The bot runs an adaptive interview, one question at a time. It asks about steps, quantities, timings, exceptions, common mistakes and the reasons behind them. When the expert is done, it writes a structured step-by-step guide and indexes it for search. |
+| **Ask Bot** (the assistant) | A learner names an expert and a topic, then asks questions. Every answer comes only from that expert's recorded words, using retrieval-augmented generation (RAG). If the expert never covered a point, the bot says so instead of guessing. |
 
 The list of experts is private. A learner can only reach an expertise by naming both the expert and the topic.
 
@@ -47,9 +47,9 @@ Every message loads the user's stage from the `user_state` table, so each bot kn
 | Command | Bot | Effect |
 |---|---|---|
 | `/start` | both | Start over |
-| `/new` | Khebra | Document a new topic with the same name |
-| `/done` | Khebra | Finish the interview and generate the guide |
-| `/change` | Ask Khebra | Switch to another expertise |
+| `/new` | Expert Bot | Document a new topic with the same name |
+| `/done` | Expert Bot | Finish the interview and generate the guide |
+| `/change` | Ask Bot | Switch to another expertise |
 
 Both bots accept text and voice. Other message types (stickers, photos, files) get a polite reply.
 
@@ -72,8 +72,8 @@ Both bots accept text and voice. Other message types (stickers, photos, files) g
 ├── database/
 │   └── schema.sql           # application tables, loaded on first start
 └── workflows/
-    ├── khebra.json          # Khebra: the interviewer
-    └── ask-khebra.json      # Ask Khebra: the assistant
+    ├── expert-bot.json      # Expert Bot: the interviewer
+    └── ask-bot.json         # Ask Bot: the assistant
 ```
 
 ## Setup
@@ -108,9 +108,9 @@ On the first start, PostgreSQL creates the tables from `database/schema.sql`. Op
 
 ### 3. Import and publish the workflows
 
-1. In n8n, choose **Create workflow → Import from file** and import `workflows/khebra.json`. Then do the same for `workflows/ask-khebra.json`.
+1. In n8n, choose **Create workflow → Import from file** and import `workflows/expert-bot.json`. Then do the same for `workflows/ask-bot.json`.
 2. Open every node that shows a credential warning and select the matching credential from the table above.
-3. In `khebra.json`, the **Send Summary** node links to the assistant bot's username. Change it to your own assistant bot.
+3. In `expert-bot.json`, the **Send Summary** node links to the assistant bot's username. Change it to your own assistant bot.
 4. Click **Publish** on both workflows. n8n registers the Telegram webhooks through your ngrok domain.
 
 Send `/start` to each bot to test.

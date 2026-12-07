@@ -1,4 +1,4 @@
--- Khebra application schema (PostgreSQL 16 + pgvector).
+-- Expert Bot application schema (PostgreSQL 16 + pgvector).
 -- Runs automatically the first time the PostgreSQL container starts with an empty volume.
 -- Safe to run again: every statement is idempotent.
 
